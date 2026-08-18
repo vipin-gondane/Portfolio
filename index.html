@@ -1,741 +1,260 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vipin Lehandas Gondane — Portfolio</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,200&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0a0a0f;
-    --surface: #111118;
-    --card: #16161f;
-    --accent: #7effa0;
-    --accent2: #4fc3f7;
-    --accent3: #ffb347;
-    --text: #e8e8f0;
-    --muted: #6b6b80;
-    --border: rgba(126,255,160,0.12);
-    --glow: rgba(126,255,160,0.18);
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    overflow-x: hidden;
-    cursor: none;
-  }
-
-  /* CUSTOM CURSOR */
-  .cursor {
-    position: fixed; width: 12px; height: 12px;
-    background: var(--accent); border-radius: 50%;
-    pointer-events: none; z-index: 9999;
-    transform: translate(-50%,-50%);
-    transition: transform 0.1s ease, opacity 0.2s;
-    mix-blend-mode: difference;
-  }
-  .cursor-trail {
-    position: fixed; width: 36px; height: 36px;
-    border: 1px solid var(--accent); border-radius: 50%;
-    pointer-events: none; z-index: 9998;
-    transform: translate(-50%,-50%);
-    transition: left 0.18s ease, top 0.18s ease;
-    opacity: 0.4;
-  }
-  body:has(a:hover) .cursor { transform: translate(-50%,-50%) scale(2.5); }
-
-  /* NOISE OVERLAY */
-  body::before {
-    content: '';
-    position: fixed; inset: 0; z-index: 1000;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    pointer-events: none;
-  }
-
-  /* SCROLLBAR */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
-
-  /* NAV */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    padding: 18px 48px;
-    display: flex; justify-content: space-between; align-items: center;
-    background: rgba(10,10,15,0.85);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    animation: slideDown 0.8s ease forwards;
-  }
-  @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-  .nav-logo {
-    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
-    color: var(--accent); letter-spacing: 0.05em;
-  }
-  .nav-links { display: flex; gap: 32px; list-style: none; }
-  .nav-links a {
-    color: var(--muted); text-decoration: none; font-size: 0.72rem;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    transition: color 0.2s; position: relative;
-  }
-  .nav-links a::after {
-    content: ''; position: absolute; bottom: -4px; left: 0; width: 0;
-    height: 1px; background: var(--accent); transition: width 0.3s ease;
-  }
-  .nav-links a:hover { color: var(--accent); }
-  .nav-links a:hover::after { width: 100%; }
-
-  /* HERO */
-  .hero {
-    min-height: 100vh; display: flex; align-items: center;
-    padding: 120px 48px 80px;
-    position: relative; overflow: hidden;
-  }
-
-  .hero-grid-bg {
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(var(--border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border) 1px, transparent 1px);
-    background-size: 60px 60px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black, transparent);
-  }
-
-  .hero-orb {
-    position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none;
-  }
-  .hero-orb-1 { width: 500px; height: 500px; background: rgba(126,255,160,0.07); top: -100px; right: -100px; animation: float1 8s ease-in-out infinite; }
-  .hero-orb-2 { width: 350px; height: 350px; background: rgba(79,195,247,0.06); bottom: -50px; left: 10%; animation: float2 10s ease-in-out infinite; }
-  @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-30px,30px) scale(1.05); } }
-  @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(20px,-20px); } }
-
-  .hero-content { position: relative; z-index: 2; max-width: 900px; }
-
-  .hero-tag {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--accent); border: 1px solid var(--border);
-    padding: 6px 16px; border-radius: 100px; margin-bottom: 32px;
-    animation: fadeUp 0.8s 0.2s ease both;
-  }
-  .hero-tag::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.6); } }
-
-  .hero-name {
-    font-family: 'Syne', sans-serif; font-weight: 800;
-    font-size: clamp(3.2rem, 8vw, 7rem); line-height: 0.95;
-    letter-spacing: -0.02em; margin-bottom: 24px;
-    animation: fadeUp 0.8s 0.4s ease both;
-  }
-  .hero-name .line { display: block; overflow: hidden; }
-  .hero-name .line span { display: block; animation: slideUp 0.8s ease both; }
-  .hero-name .line:nth-child(2) span { animation-delay: 0.15s; color: var(--accent); }
-
-  .hero-sub {
-    font-family: 'Fraunces', serif; font-style: italic; font-weight: 200;
-    font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--muted);
-    margin-bottom: 40px; animation: fadeUp 0.8s 0.7s ease both;
-    max-width: 540px; line-height: 1.6;
-  }
-
-  .hero-meta {
-    display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 48px;
-    animation: fadeUp 0.8s 0.9s ease both;
-  }
-  .hero-meta-item {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 0.72rem; color: var(--muted); letter-spacing: 0.05em;
-  }
-  .hero-meta-item .icon { color: var(--accent); font-size: 0.85rem; }
-
-  .hero-cta {
-    display: flex; gap: 16px; flex-wrap: wrap;
-    animation: fadeUp 0.8s 1.1s ease both;
-  }
-  .btn-primary {
-    display: inline-flex; align-items: center; gap: 10px;
-    background: var(--accent); color: #000; font-family: 'Syne', sans-serif;
-    font-weight: 700; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 14px 28px; border-radius: 6px; text-decoration: none;
-    transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 0 30px rgba(126,255,160,0.25);
-  }
-  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 50px rgba(126,255,160,0.4); }
-  .btn-outline {
-    display: inline-flex; align-items: center; gap: 10px;
-    border: 1px solid var(--border); color: var(--text);
-    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.8rem;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 14px 28px; border-radius: 6px; text-decoration: none;
-    transition: border-color 0.2s, color 0.2s, transform 0.2s;
-  }
-  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
-
-  .hero-scroll {
-    position: absolute; bottom: 40px; left: 50%;
-    transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    color: var(--muted); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
-    animation: fadeUp 1s 1.4s ease both;
-  }
-  .scroll-line { width: 1px; height: 50px; background: linear-gradient(var(--accent), transparent); animation: scrollLine 2s ease-in-out infinite; }
-  @keyframes scrollLine { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
-
-  /* SECTION STYLES */
-  section { padding: 100px 48px; position: relative; }
-  .section-tag {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 16px;
-  }
-  .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--accent); }
-  .section-title {
-    font-family: 'Syne', sans-serif; font-weight: 800;
-    font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.1;
-    margin-bottom: 60px; letter-spacing: -0.02em;
-  }
-  .section-title span { color: var(--accent); }
-
-  /* ABOUT */
-  .about { background: var(--surface); }
-  .about-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
-  }
-  .about-text p {
-    font-size: 0.9rem; line-height: 1.9; color: var(--muted); margin-bottom: 20px;
-  }
-  .about-text p strong { color: var(--text); }
-  .about-stats {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
-  }
-  .stat-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 28px 24px;
-    transition: border-color 0.3s, transform 0.3s;
-    position: relative; overflow: hidden;
-  }
-  .stat-card::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, var(--glow), transparent);
-    opacity: 0; transition: opacity 0.3s;
-  }
-  .stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
-  .stat-card:hover::before { opacity: 1; }
-  .stat-num {
-    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.4rem;
-    color: var(--accent); line-height: 1; margin-bottom: 6px;
-    counter-reset: none;
-  }
-  .stat-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-
-  /* SKILLS */
-  .skills-section { background: var(--bg); }
-  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
-  .skill-pill {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 20px 16px; text-align: center;
-    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem;
-    transition: all 0.3s; cursor: default; position: relative; overflow: hidden;
-  }
-  .skill-pill::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, var(--glow), transparent);
-    opacity: 0; transition: opacity 0.3s;
-  }
-  .skill-pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-5px) scale(1.03); box-shadow: 0 10px 30px rgba(126,255,160,0.12); }
-  .skill-pill:hover::after { opacity: 1; }
-  .skill-icon { font-size: 1.6rem; margin-bottom: 10px; display: block; }
-
-  /* EDUCATION */
-  .education { background: var(--surface); }
-  .timeline { position: relative; padding-left: 32px; }
-  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(var(--accent), transparent); }
-  .timeline-item {
-    position: relative; margin-bottom: 48px;
-    animation: fadeLeft 0.7s ease both;
-  }
-  .timeline-dot {
-    position: absolute; left: -38px; top: 6px;
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--accent); box-shadow: 0 0 12px var(--accent);
-    border: 2px solid var(--bg);
-  }
-  .timeline-date {
-    font-size: 0.68rem; color: var(--accent); letter-spacing: 0.12em;
-    text-transform: uppercase; margin-bottom: 6px;
-  }
-  .timeline-title {
-    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem;
-    margin-bottom: 4px;
-  }
-  .timeline-org { font-size: 0.8rem; color: var(--accent2); margin-bottom: 6px; }
-  .timeline-loc { font-size: 0.72rem; color: var(--muted); }
-
-  /* EXPERIENCE */
-  .experience { background: var(--bg); }
-  .exp-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 40px; max-width: 720px;
-    position: relative; overflow: hidden;
-    transition: border-color 0.3s, transform 0.3s;
-  }
-  .exp-card:hover { border-color: var(--accent3); transform: translateY(-4px); }
-  .exp-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, var(--accent3), transparent);
-  }
-  .exp-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,179,71,0.12); border: 1px solid rgba(255,179,71,0.3);
-    color: var(--accent3); font-size: 0.68rem; letter-spacing: 0.12em;
-    text-transform: uppercase; padding: 4px 12px; border-radius: 100px;
-    margin-bottom: 16px;
-  }
-  .exp-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.3rem; margin-bottom: 4px; }
-  .exp-org { color: var(--accent3); font-size: 0.85rem; margin-bottom: 8px; }
-  .exp-date { font-size: 0.72rem; color: var(--muted); margin-bottom: 20px; }
-  .exp-desc { font-size: 0.82rem; line-height: 1.8; color: var(--muted); }
-  .exp-desc li { margin-bottom: 6px; list-style: none; padding-left: 16px; position: relative; }
-  .exp-desc li::before { content: '→'; position: absolute; left: 0; color: var(--accent3); }
-
-  /* CERTIFICATIONS */
-  .certifications { background: var(--surface); }
-  .cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-  .cert-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 30px 28px;
-    transition: all 0.3s; position: relative; overflow: hidden;
-  }
-  .cert-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, var(--accent2), transparent); opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .cert-card:hover { border-color: var(--accent2); transform: translateY(-5px); }
-  .cert-card:hover::before { opacity: 1; }
-  .cert-icon { font-size: 2rem; margin-bottom: 14px; }
-  .cert-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; }
-  .cert-org { font-size: 0.75rem; color: var(--accent2); }
-
-  /* ACHIEVEMENTS */
-  .achievements { background: var(--bg); }
-  .achievement-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 40px; max-width: 680px;
-    display: flex; gap: 28px; align-items: flex-start;
-    transition: all 0.3s;
-  }
-  .achievement-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(126,255,160,0.08); }
-  .achievement-icon { font-size: 3rem; flex-shrink: 0; }
-  .achievement-score {
-    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 3.5rem;
-    color: var(--accent); line-height: 1;
-  }
-  .achievement-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
-  .achievement-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.7; }
-
-  /* LANGUAGES */
-  .languages-section { background: var(--surface); }
-  .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 600px; }
-  .lang-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 28px 24px; text-align: center;
-    transition: all 0.3s;
-  }
-  .lang-card:hover { border-color: var(--accent); transform: translateY(-4px); }
-  .lang-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
-  .lang-level { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px; }
-  .lang-dots { display: flex; gap: 6px; justify-content: center; }
-  .lang-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
-  .lang-dot.filled { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-
-  /* CONTACT / FOOTER */
-  .contact {
-    background: var(--bg); text-align: center; padding: 100px 48px;
-    position: relative; overflow: hidden;
-  }
-  .contact-orb {
-    position: absolute; width: 600px; height: 600px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(126,255,160,0.05), transparent 70%);
-    top: 50%; left: 50%; transform: translate(-50%,-50%);
-    pointer-events: none;
-  }
-  .contact h2 {
-    font-family: 'Syne', sans-serif; font-weight: 800;
-    font-size: clamp(2.5rem, 6vw, 5rem); margin-bottom: 20px; line-height: 1.05;
-    position: relative; z-index: 1;
-  }
-  .contact p { color: var(--muted); font-size: 0.88rem; margin-bottom: 40px; position: relative; z-index: 1; }
-  .contact-links {
-    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
-    position: relative; z-index: 1;
-  }
-  .contact-link {
-    display: inline-flex; align-items: center; gap: 8px;
-    border: 1px solid var(--border); padding: 12px 24px; border-radius: 8px;
-    text-decoration: none; color: var(--text); font-size: 0.8rem;
-    transition: all 0.3s;
-  }
-  .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
-
-  footer {
-    background: var(--surface); text-align: center; padding: 24px;
-    font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em;
-    border-top: 1px solid var(--border);
-  }
-
-  /* ANIMATIONS */
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes fadeLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
-  @keyframes slideUp { from { transform: translateY(110%); } to { transform: translateY(0); } }
-
-  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal-left.visible { opacity: 1; transform: translateX(0); }
-  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal-right.visible { opacity: 1; transform: translateX(0); }
-
-  /* COUNTER ANIMATION */
-  .counter { font-variant-numeric: tabular-nums; }
-
-  @media (max-width: 768px) {
-    nav { padding: 14px 20px; }
-    .nav-links { display: none; }
-    section { padding: 70px 20px; }
-    .hero { padding: 100px 20px 70px; }
-    .about-grid { grid-template-columns: 1fr; gap: 40px; }
-    .lang-grid { grid-template-columns: repeat(3, 1fr); }
-    .hero-name { font-size: clamp(2.8rem, 12vw, 4rem); }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vipin Lehandas Gondane — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,200&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
-<div class="cursor-trail" id="cursorTrail"></div>
+  
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-trail" id="cursorTrail"></div>
 
-<nav>
-  <div class="nav-logo">VLG.</div>
-  <ul class="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#education">Education</a></li>
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<!-- HERO -->
-<section class="hero" id="home">
-  <div class="hero-grid-bg"></div>
-  <div class="hero-orb hero-orb-1"></div>
-  <div class="hero-orb hero-orb-2"></div>
-
-  <div class="hero-content">
-    <div class="hero-tag">Available for Opportunities</div>
-    <h1 class="hero-name">
-      <span class="line"><span>Vipin</span></span>
-      <span class="line"><span>Gondane</span></span>
-    </h1>
-    <p class="hero-sub">Computer Application Graduate · Full-Stack Enthusiast · Problem Solver from Nagpur</p>
-    <div class="hero-meta">
-      <div class="hero-meta-item"><span class="icon">📍</span> Nagpur, Maharashtra, India</div>
-      <div class="hero-meta-item"><span class="icon">📧</span> vipingondane16@gmail.com</div>
-      <div class="hero-meta-item"><span class="icon">📞</span> (+91) 9021120047</div>
-    </div>
-    <div class="hero-cta">
-      <a href="#contact" class="btn-primary">Get In Touch →</a>
-      <a href="#education" class="btn-outline">View Journey</a>
-    </div>
-  </div>
-
-  <div class="hero-scroll">
-    <div class="scroll-line"></div>
-    <span>Scroll</span>
-  </div>
-</section>
-
-<!-- ABOUT -->
-<section class="about" id="about">
-  <div class="section-tag">01 — Who I Am</div>
-  <h2 class="section-title">About <span>Me</span></h2>
-  <div class="about-grid">
-    <div class="about-text reveal-left">
-      <p>I'm a <strong>dedicated Computer Application graduate</strong> with strong analytical and programming skills, seeking an entry-level position to apply my knowledge while gaining real-world professional experience.</p>
-      <p>As a quick learner with a <strong>keen interest in building innovative software solutions</strong>, I bring creativity, teamwork, and a problem-solving mindset to every project I take on.</p>
-      <p>Beyond code, I'm passionate about <strong>gaming, technology, travel, and writing</strong> — always exploring new applications and ideas that push boundaries.</p>
-    </div>
-    <div class="about-stats reveal-right">
-      <div class="stat-card">
-        <div class="stat-num counter" data-target="80.5">0</div>
-        <div class="stat-label">% — Apprenticeship Score</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num counter" data-target="3">0</div>
-        <div class="stat-label">Languages Spoken</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num counter" data-target="7">0</div>
-        <div class="stat-label">Tech Skills</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num counter" data-target="1">0</div>
-        <div class="stat-label">Year Industry Training</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SKILLS -->
-<section class="skills-section" id="skills">
-  <div class="section-tag">02 — What I Know</div>
-  <h2 class="section-title">Tech <span>Skills</span></h2>
-  <div class="skills-grid">
-    <div class="skill-pill reveal"><span class="skill-icon">⚙️</span>C / C++</div>
-    <div class="skill-pill reveal"><span class="skill-icon">☕</span>Java</div>
-    <div class="skill-pill reveal"><span class="skill-icon">🐍</span>Python</div>
-    <div class="skill-pill reveal"><span class="skill-icon">🌐</span>JavaScript</div>
-    <div class="skill-pill reveal"><span class="skill-icon">🔖</span>HTML</div>
-    <div class="skill-pill reveal"><span class="skill-icon">🎨</span>CSS</div>
-    <div class="skill-pill reveal"><span class="skill-icon">🖥️</span>MS-CIT</div>
-    <div class="skill-pill reveal"><span class="skill-icon">📧</span>Gmail Suite</div>
-  </div>
-</section>
-
-<!-- EDUCATION -->
-<section class="education" id="education">
-  <div class="section-tag">03 — My Journey</div>
-  <h2 class="section-title">Education <span>Timeline</span></h2>
-  <div class="timeline">
-    <div class="timeline-item reveal">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">Jun 2017 — Mar 2018</div>
-      <div class="timeline-title">Secondary School Certificate</div>
-      <div class="timeline-org">Onkarlal Sindhu High School</div>
-      <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
-    </div>
-    <div class="timeline-item reveal">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">Jun 2018 — Jul 2021</div>
-      <div class="timeline-title">Fitter ITI Certification</div>
-      <div class="timeline-org">Parshuram Industrial Training Institute</div>
-      <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
-    </div>
-    <div class="timeline-item reveal">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">Feb 2021 — Mar 2022</div>
-      <div class="timeline-title">Higher Secondary Certificate (HSC)</div>
-      <div class="timeline-org">Bhadant Dharamkirti Junior College</div>
-      <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
-    </div>
-    <div class="timeline-item reveal">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">Jul 2022 — May 2025</div>
-      <div class="timeline-title">Bachelor of Computer Application (BCA)</div>
-      <div class="timeline-org">St. Francis De Sales College</div>
-      <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
-    </div>
-  </div>
-</section>
-
-<!-- EXPERIENCE -->
-<section class="experience" id="experience">
-  <div class="section-tag">04 — Work Experience</div>
-  <h2 class="section-title">Industry <span>Experience</span></h2>
-  <div class="exp-card reveal">
-    <div class="exp-badge">🏭 Apprenticeship</div>
-    <div class="exp-title">Training Student</div>
-    <div class="exp-org">Western Coalfields Limited</div>
-    <div class="exp-date">📅 March 2023 — February 2024 · Nagpur, Maharashtra</div>
-    <ul class="exp-desc">
-      <li>Completed a full 1-year apprenticeship program at a reputed coal mining company</li>
-      <li>Gained hands-on industry experience in a professional environment</li>
-      <li>Applied ITI Fitter certification skills in a real industrial setting</li>
-      <li>Worked within structured teams, sharpening communication and time management</li>
+  
+  <nav>
+    <div class="nav-logo">VLG.</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
-  </div>
-</section>
+  </nav>
 
-<!-- CERTIFICATIONS -->
-<section class="certifications" id="certifications">
-  <div class="section-tag">05 — Credentials</div>
-  <h2 class="section-title">Certifi<span>cations</span></h2>
-  <div class="cert-grid">
-    <div class="cert-card reveal">
-      <div class="cert-icon">🏅</div>
-      <div class="cert-title">National Apprenticeship Certificate</div>
-      <div class="cert-org">Directorate General Of Training (NCVET) · WCL</div>
-    </div>
-    <div class="cert-card reveal">
-      <div class="cert-icon">💻</div>
-      <div class="cert-title">Maharashtra State Certificate in IT</div>
-      <div class="cert-org">MSC-IT · Maharashtra Government</div>
-    </div>
-  </div>
-</section>
 
-<!-- ACHIEVEMENT -->
-<section class="achievements" id="achievements">
-  <div class="section-tag">06 — Key Win</div>
-  <h2 class="section-title">Achievement</h2>
-  <div class="achievement-card reveal">
-    <div class="achievement-icon">⚡</div>
-    <div>
-      <div class="achievement-score counter" data-target="80.5" data-suffix="%">0</div>
-      <div class="achievement-title">National Apprenticeship Achievement</div>
-      <div class="achievement-desc">Scored <strong style="color:var(--accent)">80.50%</strong> on the National Apprenticeship Certificate — demonstrating exceptional technical proficiency and dedication in the official government-recognized program.</div>
-    </div>
-  </div>
-</section>
+  <section class="hero" id="home">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
 
-<!-- LANGUAGES -->
-<section class="languages-section" id="languages">
-  <div class="section-tag">07 — Communication</div>
-  <h2 class="section-title">Lang<span>uages</span></h2>
-  <div class="lang-grid">
-    <div class="lang-card reveal">
-      <div class="lang-name">English</div>
-      <div class="lang-level">Proficient</div>
-      <div class="lang-dots">
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Available for Opportunities</div>
+      <h1 class="hero-name">
+        <span class="line"><span>Vipin</span></span>
+        <span class="line"><span>Gondane</span></span>
+      </h1>
+      <p class="hero-sub">Computer Application Graduate · Full-Stack Enthusiast · Problem Solver from Nagpur</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><span class="icon">📍</span> Nagpur, Maharashtra, India</div>
+        <div class="hero-meta-item"><span class="icon">📧</span> vipingondane16@gmail.com</div>
+        <div class="hero-meta-item"><span class="icon">📞</span> (+91) 9021120047</div>
+      </div>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-primary">Get In Touch →</a>
+        <a href="#education" class="btn-outline">View Journey</a>
       </div>
     </div>
-    <div class="lang-card reveal">
-      <div class="lang-name">Hindi</div>
-      <div class="lang-level">Native</div>
-      <div class="lang-dots">
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+
+  <section class="about" id="about">
+    <div class="section-tag">01 — Who I Am</div>
+    <h2 class="section-title">About <span>Me</span></h2>
+    <div class="about-grid">
+      <div class="about-text reveal-left">
+        <p>I'm a <strong>dedicated Computer Application graduate</strong> with strong analytical and programming skills, seeking an entry-level position to apply my knowledge while gaining real-world professional experience.</p>
+        <p>As a quick learner with a <strong>keen interest in building innovative software solutions</strong>, I bring creativity, teamwork, and a problem-solving mindset to every project I take on.</p>
+        <p>Beyond code, I'm passionate about <strong>gaming, technology, travel, and writing</strong> — always exploring new applications and ideas that push boundaries.</p>
+      </div>
+      <div class="about-stats reveal-right">
+        <div class="stat-card">
+          <div class="stat-num counter" data-target="80.5">0</div>
+          <div class="stat-label">% — Apprenticeship Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num counter" data-target="3">0</div>
+          <div class="stat-label">Languages Spoken</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num counter" data-target="7">0</div>
+          <div class="stat-label">Tech Skills</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num counter" data-target="1">0</div>
+          <div class="stat-label">Year Industry Training</div>
+        </div>
       </div>
     </div>
-    <div class="lang-card reveal">
-      <div class="lang-name">Marathi</div>
-      <div class="lang-level">Native</div>
-      <div class="lang-dots">
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
-        <div class="lang-dot filled"></div>
+  </section>
+
+
+  <section class="skills-section" id="skills">
+    <div class="section-tag">02 — What I Know</div>
+    <h2 class="section-title">Tech <span>Skills</span></h2>
+    <div class="skills-grid">
+      <div class="skill-pill reveal"><span class="skill-icon">⚙️</span>C / C++</div>
+      <div class="skill-pill reveal"><span class="skill-icon">☕</span>Java</div>
+      <div class="skill-pill reveal"><span class="skill-icon">🐍</span>Python</div>
+      <div class="skill-pill reveal"><span class="skill-icon">🌐</span>JavaScript</div>
+      <div class="skill-pill reveal"><span class="skill-icon">🔖</span>HTML</div>
+      <div class="skill-pill reveal"><span class="skill-icon">🎨</span>CSS</div>
+      <div class="skill-pill reveal"><span class="skill-icon">🖥️</span>MS-CIT</div>
+      <div class="skill-pill reveal"><span class="skill-icon">📧</span>Gmail Suite</div>
+    </div>
+  </section>
+
+  <section class="education" id="education">
+    <div class="section-tag">03 — My Journey</div>
+    <h2 class="section-title">Education <span>Timeline</span></h2>
+    <div class="timeline">
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Jun 2017 — Mar 2018</div>
+        <div class="timeline-title">Secondary School Certificate</div>
+        <div class="timeline-org">Onkarlal Sindhu High School</div>
+        <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Jun 2018 — Jul 2021</div>
+        <div class="timeline-title">Fitter ITI Certification</div>
+        <div class="timeline-org">Parshuram Industrial Training Institute</div>
+        <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Feb 2021 — Mar 2022</div>
+        <div class="timeline-title">Higher Secondary Certificate (HSC)</div>
+        <div class="timeline-org">Bhadant Dharamkirti Junior College</div>
+        <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Jul 2022 — May 2025</div>
+        <div class="timeline-title">Bachelor of Computer Application (BCA)</div>
+        <div class="timeline-org">St. Francis De Sales College</div>
+        <div class="timeline-loc">📍 Nagpur, Maharashtra</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <section class="experience" id="experience">
+    <div class="section-tag">04 — Work Experience</div>
+    <h2 class="section-title">Industry <span>Experience</span></h2>
+    <div class="exp-card reveal">
+      <div class="exp-badge">🏭 Apprenticeship</div>
+      <div class="exp-title">Training Student</div>
+      <div class="exp-org">Western Coalfields Limited</div>
+      <div class="exp-date">📅 March 2023 — February 2024 · Nagpur, Maharashtra</div>
+      <ul class="exp-desc">
+        <li>Completed a full 1-year apprenticeship program at a reputed coal mining company</li>
+        <li>Gained hands-on industry experience in a professional environment</li>
+        <li>Applied ITI Fitter certification skills in a real industrial setting</li>
+        <li>Worked within structured teams, sharpening communication and time management</li>
+      </ul>
+    </div>
+  </section>
+
+ 
+  <section class="certifications" id="certifications">
+    <div class="section-tag">05 — Credentials</div>
+    <h2 class="section-title">Certifi<span>cations</span></h2>
+    <div class="cert-grid">
+      <div class="cert-card reveal">
+        <div class="cert-icon">🏅</div>
+        <div class="cert-title">National Apprenticeship Certificate</div>
+        <div class="cert-org">Directorate General Of Training (NCVET) · WCL</div>
+      </div>
+      <div class="cert-card reveal">
+        <div class="cert-icon">💻</div>
+        <div class="cert-title">Maharashtra State Certificate in IT</div>
+        <div class="cert-org">MSC-IT · Maharashtra Government</div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- CONTACT -->
-<section class="contact" id="contact">
-  <div class="contact-orb"></div>
-  <h2>Let's <span style="color:var(--accent)">Connect</span></h2>
-  <p>Open for entry-level opportunities, internships, and collaborations.</p>
-  <div class="contact-links">
-    <a href="mailto:vipingondane16@gmail.com" class="contact-link">📧 vipingondane16@gmail.com</a>
-    <a href="tel:+919021120047" class="contact-link">📞 +91 9021120047</a>
-    <a href="tel:+918605874696" class="contact-link">📞 +91 8605874696</a>
-    <a href="#" class="contact-link">📍 Nagpur, Maharashtra</a>
-  </div>
-</section>
+  
+  <section class="achievements" id="achievements">
+    <div class="section-tag">06 — Key Win</div>
+    <h2 class="section-title">Achievement</h2>
+    <div class="achievement-card reveal">
+      <div class="achievement-icon">⚡</div>
+      <div>
+        <div class="achievement-score counter" data-target="80.5" data-suffix="%">0</div>
+        <div class="achievement-title">National Apprenticeship Achievement</div>
+        <div class="achievement-desc">
+          Scored <strong style="color:var(--accent)">80.50%</strong> on the National Apprenticeship
+          Certificate — demonstrating exceptional technical proficiency and dedication in the
+          official government-recognized program.
+        </div>
+      </div>
+    </div>
+  </section>
 
-<footer>
-  © 2025 Vipin Lehandas Gondane — Designed & Built with ❤️ from Nagpur
-</footer>
+  
+  <section class="languages-section" id="languages">
+    <div class="section-tag">07 — Communication</div>
+    <h2 class="section-title">Lang<span>uages</span></h2>
+    <div class="lang-grid">
+      <div class="lang-card reveal">
+        <div class="lang-name">English</div>
+        <div class="lang-level">Proficient</div>
+        <div class="lang-dots">
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot"></div>
+        </div>
+      </div>
+      <div class="lang-card reveal">
+        <div class="lang-name">Hindi</div>
+        <div class="lang-level">Native</div>
+        <div class="lang-dots">
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+        </div>
+      </div>
+      <div class="lang-card reveal">
+        <div class="lang-name">Marathi</div>
+        <div class="lang-level">Native</div>
+        <div class="lang-dots">
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+          <div class="lang-dot filled"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<script>
-  // CURSOR
-  const cursor = document.getElementById('cursor');
-  const trail = document.getElementById('cursorTrail');
-  let mx = 0, my = 0;
-  document.addEventListener('mousemove', e => {
-    mx = e.clientX; my = e.clientY;
-    cursor.style.left = mx + 'px';
-    cursor.style.top = my + 'px';
-    setTimeout(() => {
-      trail.style.left = mx + 'px';
-      trail.style.top = my + 'px';
-    }, 60);
-  });
+  
+  <section class="contact" id="contact">
+    <div class="contact-orb"></div>
+    <h2>Let's <span style="color:var(--accent)">Connect</span></h2>
+    <p>Open for entry-level opportunities, internships, and collaborations.</p>
+    <div class="contact-links">
+      <a href="mailto:vipingondane16@gmail.com" class="contact-link">📧 vipingondane16@gmail.com</a>
+      <a href="tel:+919021120047"  class="contact-link">📞 +91 9021120047</a>
+      <a href="tel:+918605874696"  class="contact-link">📞 +91 8605874696</a>
+      <a href="#"                  class="contact-link">📍 Nagpur, Maharashtra</a>
+    </div>
+  </section>
 
-  // SCROLL REVEAL
-  const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 80);
-      }
-    });
-  }, { threshold: 0.12 });
-  reveals.forEach(el => observer.observe(el));
 
-  // COUNTER ANIMATION
-  function animateCounter(el) {
-    const target = parseFloat(el.dataset.target);
-    const suffix = el.dataset.suffix || '';
-    const duration = 1800;
-    const start = performance.now();
-    const isDecimal = String(target).includes('.');
+  <footer>
+    © 2025 Vipin Lehandas Gondane — Designed &amp; Built with ❤️ from Nagpur
+  </footer>
 
-    function update(now) {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = target * eased;
-      el.textContent = isDecimal ? current.toFixed(1) + suffix : Math.floor(current) + suffix;
-      if (progress < 1) requestAnimationFrame(update);
-    }
-    requestAnimationFrame(update);
-  }
-
-  const counterObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !entry.target.dataset.counted) {
-        entry.target.dataset.counted = true;
-        animateCounter(entry.target);
-      }
-    });
-  }, { threshold: 0.5 });
-  document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
-
-  // SKILL PILL stagger on scroll
-  const skillPills = document.querySelectorAll('.skill-pill');
-  const skillObs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        skillPills.forEach((pill, i) => {
-          setTimeout(() => pill.classList.add('visible'), i * 70);
-        });
-        skillObs.disconnect();
-      }
-    });
-  }, { threshold: 0.1 });
-  if (skillPills[0]) skillObs.observe(skillPills[0]);
-
-  // SMOOTH NAV active state
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(sec => {
-      if (window.scrollY >= sec.offsetTop - 150) current = sec.id;
-    });
-    navLinks.forEach(a => {
-      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
-    });
-  });
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
